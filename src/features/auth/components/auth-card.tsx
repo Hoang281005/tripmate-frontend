@@ -35,7 +35,7 @@ export function AuthCard({
             className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-teal-300/15 blur-3xl"
           />
 
-          <div className="relative z-10">
+          <div className="relative z-10 flex flex-col items-start">
             {/* Brand logo */}
             <Link href="/" className="inline-flex items-center gap-3">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/25 bg-white/15 backdrop-blur-sm">
@@ -58,7 +58,7 @@ export function AuthCard({
             </Link>
 
             {/* Badge */}
-            <div className="mt-10 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-teal-50 backdrop-blur-sm">
+            <div className="mt-8 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-teal-50 backdrop-blur-sm">
               <span className="h-2 w-2 rounded-full bg-emerald-300" />
               Nền tảng đồng hành du lịch #1
             </div>
@@ -75,7 +75,7 @@ export function AuthCard({
             </p>
 
             {/* Staggered frosted feature cards */}
-            <div className="mt-8 space-y-3.5">
+            <div className="mt-8 w-full space-y-3.5">
               <div className="flex items-center gap-3.5 rounded-2xl border border-white/20 bg-white/12 p-4 backdrop-blur-md">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15">
                   <svg
