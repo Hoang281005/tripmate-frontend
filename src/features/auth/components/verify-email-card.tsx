@@ -24,18 +24,16 @@ export function VerifyEmailCard() {
     return (
       <div
         role="alert"
-        className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
+        className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
       >
-        Missing verification token. Please open the full link from your email.
+        Thiếu mã xác minh email. Vui lòng mở đầy đủ đường link từ email của bạn.
       </div>
     );
   }
 
   if (verify.isPending || verify.isIdle) {
     return (
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">
-        Verifying your email address...
-      </p>
+      <p className="text-sm text-slate-500">Đang xác minh địa chỉ email...</p>
     );
   }
 
@@ -43,20 +41,20 @@ export function VerifyEmailCard() {
     const message =
       verify.error instanceof ApiClientError
         ? verify.error.message
-        : "This verification link is invalid or has expired.";
+        : "Liên kết xác minh không hợp lệ hoặc đã hết hạn.";
     return (
       <div className="space-y-4">
         <div
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
+          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
         >
           {message}
         </div>
         <Link
           href="/login"
-          className="block w-full rounded-lg border border-zinc-300 px-4 py-2.5 text-center text-sm font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          className="block w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-center text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
         >
-          Back to sign in
+          Quay lại đăng nhập
         </Link>
       </div>
     );
@@ -64,14 +62,15 @@ export function VerifyEmailCard() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-lg border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-800 dark:border-teal-900/60 dark:bg-teal-950/40 dark:text-teal-200">
-        Your email has been verified! You can now sign in to TripMate.
+      <div className="rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-800">
+        Xác minh email thành công! Bạn có thể đăng nhập vào TripMate ngay bây
+        giờ.
       </div>
       <Link
         href="/login"
-        className="block w-full rounded-lg bg-teal-600 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-teal-700"
+        className="block w-full rounded-xl bg-gradient-to-r from-[#0d9488] to-[#0369a1] px-4 py-3 text-center text-sm font-semibold text-white transition hover:opacity-95"
       >
-        Sign in
+        Đăng nhập →
       </Link>
     </div>
   );

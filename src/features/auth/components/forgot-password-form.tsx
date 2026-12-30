@@ -30,9 +30,9 @@ export function ForgotPasswordForm() {
 
   if (forgot.isSuccess) {
     return (
-      <div className="rounded-lg border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-800 dark:border-teal-900/60 dark:bg-teal-950/40 dark:text-teal-200">
-        If an account with that email exists, we sent a one-time password reset
-        link (valid for 1 hour).
+      <div className="rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-800">
+        Nếu tài khoản tồn tại, chúng tôi đã gửi liên kết đặt lại mật khẩu dùng
+        một lần (hiệu lực 1 giờ).
       </div>
     );
   }
@@ -41,7 +41,7 @@ export function ForgotPasswordForm() {
     forgot.error instanceof ApiClientError
       ? forgot.error.message
       : forgot.error
-        ? "Unable to submit request. Please try again."
+        ? "Không thể gửi yêu cầu. Vui lòng thử lại."
         : null;
 
   return (
@@ -49,7 +49,7 @@ export function ForgotPasswordForm() {
       {apiError ? (
         <div
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
+          className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700"
         >
           {apiError}
         </div>
@@ -58,17 +58,34 @@ export function ForgotPasswordForm() {
       <div>
         <label
           htmlFor="email"
-          className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+          className="mb-1.5 block text-sm font-medium text-slate-700"
         >
           Email
         </label>
-        <input
-          id="email"
-          type="email"
-          autoComplete="email"
-          className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
-          {...register("email")}
-        />
+        <div className="relative">
+          <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              className="h-4 w-4"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <rect x="3" y="5" width="18" height="14" rx="2.5" />
+              <path d="m4 7 8 6 8-6" />
+            </svg>
+          </span>
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            placeholder="name@example.com"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 pr-3.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-500/15"
+            {...register("email")}
+          />
+        </div>
         {errors.email ? (
           <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>
         ) : null}
@@ -77,9 +94,9 @@ export function ForgotPasswordForm() {
       <button
         type="submit"
         disabled={forgot.isPending}
-        className="w-full rounded-lg bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full rounded-xl bg-gradient-to-r from-[#0d9488] to-[#0369a1] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {forgot.isPending ? "Sending..." : "Send reset link"}
+        {forgot.isPending ? "Đang gửi..." : "Gửi liên kết đặt lại →"}
       </button>
     </form>
   );

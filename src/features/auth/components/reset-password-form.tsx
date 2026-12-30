@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { ApiClientError } from "@/shared/lib/api-client";
 import { useResetPassword } from "../hooks/use-auth";
@@ -15,6 +16,7 @@ export function ResetPasswordForm() {
   const searchParams = useSearchParams();
   const token = searchParams.get("token") ?? "";
   const reset = useResetPassword();
+  const [showPassword, setShowPassword] = useState(false);
   const {
     register,
     handleSubmit,
@@ -28,9 +30,10 @@ export function ResetPasswordForm() {
     return (
       <div
         role="alert"
-        className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
+        className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
       >
-        Missing reset token. Please open the full link from your email.
+        Thiếu mã đặt lại mật khẩu. Vui lòng mở đầy đủ đường link từ email của
+        bạn.
       </div>
     );
   }
@@ -38,14 +41,15 @@ export function ResetPasswordForm() {
   if (reset.isSuccess) {
     return (
       <div className="space-y-4">
-        <div className="rounded-lg border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-800 dark:border-teal-900/60 dark:bg-teal-950/40 dark:text-teal-200">
-          Password updated! All previous sessions have been signed out.
+        <div className="rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-800">
+          Đặt lại mật khẩu thành công! Tất cả phiên đăng nhập cũ đã được đăng
+          xuất.
         </div>
         <Link
           href="/login"
-          className="block w-full rounded-lg bg-teal-600 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-teal-700"
+          className="block w-full rounded-xl bg-gradient-to-r from-[#0d9488] to-[#0369a1] px-4 py-3 text-center text-sm font-semibold text-white transition hover:opacity-95"
         >
-          Sign in with new password
+          Đăng nhập bằng mật khẩu mới →
         </Link>
       </div>
     );
@@ -63,7 +67,7 @@ export function ResetPasswordForm() {
     reset.error instanceof ApiClientError
       ? reset.error.message
       : reset.error
-        ? "Reset link is invalid or expired."
+        ? "Liên kết đặt lại không hợp lệ hoặc đã hết hạn."
         : null;
 
   return (
@@ -71,7 +75,7 @@ export function ResetPasswordForm() {
       {apiError ? (
         <div
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
+          className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700"
         >
           {apiError}
         </div>
@@ -80,17 +84,69 @@ export function ResetPasswordForm() {
       <div>
         <label
           htmlFor="newPassword"
-          className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+          className="mb-1.5 block text-sm font-medium text-slate-700"
         >
-          New password
+          Mật khẩu mới
         </label>
-        <input
-          id="newPassword"
-          type="password"
-          autoComplete="new-password"
-          className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
-          {...register("newPassword")}
-        />
+        <div className="relative">
+          <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              className="h-4 w-4"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <rect x="5" y="11" width="14" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
+          </span>
+          <input
+            id="newPassword"
+            type={showPassword ? "text" : "password"}
+            autoComplete="new-password"
+            placeholder="Tối thiểu 8 ký tự"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 pr-10 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-500/15"
+            {...register("newPassword")}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((prev) => !prev)}
+            aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+            className="absolute inset-y-0 right-3 flex items-center text-slate-400 transition hover:text-slate-600"
+          >
+            {showPassword ? (
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                className="h-4 w-4"
+                stroke="currentColor"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-10-8-10-8a19.7 19.7 0 0 1 5.06-6.94" />
+                <path d="M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 10 8 10 8a19.74 19.74 0 0 1-2.16 3.19" />
+                <path d="m1 1 22 22" />
+              </svg>
+            ) : (
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                className="h-4 w-4"
+                stroke="currentColor"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            )}
+          </button>
+        </div>
         {errors.newPassword ? (
           <p className="mt-1 text-xs text-red-600">
             {errors.newPassword.message}
@@ -101,9 +157,9 @@ export function ResetPasswordForm() {
       <button
         type="submit"
         disabled={reset.isPending}
-        className="w-full rounded-lg bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full rounded-xl bg-gradient-to-r from-[#0d9488] to-[#0369a1] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {reset.isPending ? "Updating..." : "Reset password"}
+        {reset.isPending ? "Đang cập nhật..." : "Đặt lại mật khẩu →"}
       </button>
     </form>
   );
