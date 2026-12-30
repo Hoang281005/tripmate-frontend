@@ -37,7 +37,7 @@ export function ProfileSettings() {
   });
 
   useEffect(() => {
-    if (user) {
+    if (user && !profileForm.formState.isDirty) {
       profileForm.reset({
         fullName: user.fullName,
         avatarUrl: user.avatarUrl ?? "",
@@ -61,11 +61,17 @@ export function ProfileSettings() {
   const onChangePassword = passwordForm.handleSubmit(async (values) => {
     try {
       await changePassword.mutateAsync(values);
-      passwordForm.reset();
-      await logout.mutateAsync();
-      router.push("/login");
     } catch {
       // Rendered below
+      return;
+    }
+    passwordForm.reset();
+    try {
+      await logout.mutateAsync();
+    } catch {
+      // Session is cleared in useLogout onSettled.
+    } finally {
+      router.replace("/login");
     }
   });
 

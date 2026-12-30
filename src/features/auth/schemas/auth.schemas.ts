@@ -38,13 +38,15 @@ export const updateProfileSchema = z.object({
   avatarUrl: z
     .string()
     .trim()
-    .refine(
-      (val) =>
-        val === "" ||
-        val.startsWith("http://") ||
-        val.startsWith("https://"),
-      "Avatar URL must start with http:// or https://",
-    ),
+    .refine((val) => {
+      if (val === "") return true;
+      try {
+        const parsed = new URL(val);
+        return parsed.protocol === "http:" || parsed.protocol === "https:";
+      } catch {
+        return false;
+      }
+    }, "Please enter a valid http:// or https:// URL"),
 });
 
 export const changePasswordSchema = z.object({

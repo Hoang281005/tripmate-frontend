@@ -62,9 +62,20 @@ export function AuthGuard({ children }: AuthGuardProps) {
     };
   }, [router]);
 
+  useEffect(() => {
+    if (isHydrated && !accessToken) {
+      router.replace("/login");
+    }
+  }, [isHydrated, accessToken, router]);
+
   const handleLogout = async () => {
-    await logout.mutateAsync();
-    router.replace("/login");
+    try {
+      await logout.mutateAsync();
+    } catch {
+      // Session is cleared in useLogout onSettled.
+    } finally {
+      router.replace("/login");
+    }
   };
 
   if (!isHydrated || !accessToken) {
