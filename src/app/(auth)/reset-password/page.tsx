@@ -6,18 +6,18 @@ import { ResetPasswordForm } from "@/features/auth/components/reset-password-for
 export default function ResetPasswordPage() {
   return (
     <AuthCard
-      title="Reset password"
-      subtitle="Choose a new password for your TripMate account"
+      title="Đặt lại mật khẩu"
+      subtitle="Chọn mật khẩu mới an toàn cho tài khoản TripMate của bạn."
       footer={
         <Link
           href="/login"
-          className="font-medium text-teal-600 hover:underline dark:text-teal-400"
+          className="font-medium text-teal-700 hover:underline"
         >
-          Back to sign in
+          ← Quay lại đăng nhập
         </Link>
       }
     >
-      <Suspense fallback={<p className="text-sm text-zinc-500">Loading...</p>}>
+      <Suspense fallback={<p className="text-sm text-slate-500">Đang tải...</p>}>
         <ResetPasswordForm />
       </Suspense>
     </AuthCard>

@@ -6,18 +6,18 @@ import { VerifyEmailCard } from "@/features/auth/components/verify-email-card";
 export default function VerifyEmailPage() {
   return (
     <AuthCard
-      title="Email verification"
-      subtitle="Confirming your TripMate email address"
+      title="Xác minh email"
+      subtitle="Đang xác nhận địa chỉ email TripMate của bạn."
       footer={
         <Link
           href="/login"
-          className="font-medium text-teal-600 hover:underline dark:text-teal-400"
+          className="font-medium text-teal-700 hover:underline"
         >
-          Go to sign in
+          ← Quay lại đăng nhập
         </Link>
       }
     >
-      <Suspense fallback={<p className="text-sm text-zinc-500">Loading...</p>}>
+      <Suspense fallback={<p className="text-sm text-slate-500">Đang tải...</p>}>
         <VerifyEmailCard />
       </Suspense>
     </AuthCard>

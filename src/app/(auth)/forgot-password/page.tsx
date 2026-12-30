@@ -5,14 +5,14 @@ import { ForgotPasswordForm } from "@/features/auth/components/forgot-password-f
 export default function ForgotPasswordPage() {
   return (
     <AuthCard
-      title="Forgot password"
-      subtitle="We'll send you a one-time link to reset your password"
+      title="Quên mật khẩu?"
+      subtitle="Chúng tôi sẽ gửi cho bạn liên kết đặt lại mật khẩu dùng một lần."
       footer={
         <Link
           href="/login"
-          className="font-medium text-teal-600 hover:underline dark:text-teal-400"
+          className="font-medium text-teal-700 hover:underline"
         >
-          Back to sign in
+          ← Quay lại đăng nhập
         </Link>
       }
     >
