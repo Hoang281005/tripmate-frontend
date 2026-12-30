@@ -1,10 +1,14 @@
+import { AuthCard } from "@/features/auth/components/auth-card";
+import { RegisterForm } from "@/features/auth/components/register-form";
+
 export default function RegisterPage() {
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-6 py-12">
-      <h1 className="text-2xl font-semibold tracking-tight">Create account</h1>
-      <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-        Start planning trips and collaborating with your travel group on TripMate.
-      </p>
-    </main>
+    <AuthCard
+      activeTab="register"
+      title="Tạo tài khoản mới"
+      subtitle="Bắt đầu hành trình khám phá thế giới cùng cộng đồng TripMate."
+    >
+      <RegisterForm />
+    </AuthCard>
   );
 }
