@@ -1,10 +1,25 @@
+import Link from "next/link";
+import { AuthCard } from "@/features/auth/components/auth-card";
+import { LoginForm } from "@/features/auth/components/login-form";
+
 export default function LoginPage() {
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-6 py-12">
-      <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
-      <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-        Access your TripMate account to manage your trips and itineraries.
-      </p>
-    </main>
+    <AuthCard
+      title="Sign in"
+      subtitle="Welcome back to TripMate"
+      footer={
+        <>
+          Don&apos;t have an account?{" "}
+          <Link
+            href="/register"
+            className="font-medium text-teal-600 hover:underline dark:text-teal-400"
+          >
+            Create one
+          </Link>
+        </>
+      }
+    >
+      <LoginForm />
+    </AuthCard>
   );
 }
