@@ -76,8 +76,8 @@ export function AuthCard({
 
             {/* Staggered frosted feature cards */}
             <div className="mt-8 w-full space-y-3.5">
-              <div className="flex items-center gap-3.5 rounded-2xl border border-white/20 bg-white/12 p-4 backdrop-blur-md">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15">
+              <div className="animate-float-slow group flex items-center gap-3.5 rounded-2xl border border-white/20 bg-white/12 p-4 backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:border-white/35 hover:bg-white/18">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 transition duration-300 group-hover:scale-105 group-hover:bg-white/25">
                   <svg
                     viewBox="0 0 24 24"
                     fill="none"
@@ -99,8 +99,8 @@ export function AuthCard({
                 </div>
               </div>
 
-              <div className="ml-5 flex items-center gap-3.5 rounded-2xl border border-white/20 bg-white/12 p-4 backdrop-blur-md">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15">
+              <div className="animate-float-slow-delayed group ml-5 flex items-center gap-3.5 rounded-2xl border border-white/20 bg-white/12 p-4 backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:border-white/35 hover:bg-white/18">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 transition duration-300 group-hover:scale-105 group-hover:bg-white/25">
                   <svg
                     viewBox="0 0 24 24"
                     fill="none"
