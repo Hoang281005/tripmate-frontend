@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { ApiClientError } from "@/shared/lib/api-client";
 import { tripFormSchema, type TripFormInput } from "../schemas/trip.schemas";
@@ -30,7 +30,29 @@ const VND_PRESETS = [
   { label: "50tr", value: "50000000" },
 ];
 
-function formatDigitsWithDots(raw: string): string {
+function formatInitialBudget(raw: string | null | undefined, currency: string): string {
+  if (!raw) return "";
+  const num = Number(raw);
+  if (!Number.isFinite(num)) return "";
+  if (currency.toUpperCase() === "VND") {
+    return String(Math.round(num));
+  }
+  return Number.isInteger(num) ? String(num) : num.toFixed(2).replace(/0$/, "");
+}
+
+function sanitizeBudgetInput(raw: string, currency: string): string {
+  if (currency.toUpperCase() === "VND") {
+    return raw.replace(/\D/g, "");
+  }
+  const normalized = raw.replace(",", ".").replace(/[^\d.]/g, "");
+  const [intPart = "", ...rest] = normalized.split(".");
+  if (rest.length === 0) return intPart;
+  return `${intPart}.${rest.join("").slice(0, 2)}`;
+}
+
+function formatBudgetDisplay(raw: string, currency: string): string {
+  if (!raw) return "";
+  if (currency.toUpperCase() !== "VND") return raw;
   const digits = raw.replace(/\D/g, "");
   if (!digits) return "";
   return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
@@ -106,9 +128,10 @@ export function TripFormModal({
       coverImageUrl: initialTrip?.coverImageUrl ?? "",
       startDate: initialTrip?.startDate ?? "",
       endDate: initialTrip?.endDate ?? "",
-      budgetAmount: initialTrip?.budgetAmount
-        ? String(Math.round(Number(initialTrip.budgetAmount)))
-        : "",
+      budgetAmount: formatInitialBudget(
+        initialTrip?.budgetAmount,
+        initialTrip?.currency ?? "VND",
+      ),
       currency: initialTrip?.currency ?? "VND",
     },
   });
@@ -121,6 +144,17 @@ export function TripFormModal({
     (watchedCover.startsWith("http://") ||
       watchedCover.startsWith("https://")) &&
     !previewFailed;
+
+  useEffect(() => {
+    if (shrinkWarning) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !isSubmitting) {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isSubmitting, onClose, shrinkWarning]);
 
   const onSubmit = handleSubmit(async (values) => {
     setApiError(null);
@@ -186,18 +220,24 @@ export function TripFormModal({
       <div
         role="dialog"
         aria-modal="true"
+        aria-labelledby="trip-form-modal-title"
+        aria-hidden={Boolean(shrinkWarning)}
         className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-xs"
       >
         <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold text-slate-900">
+            <h2
+              id="trip-form-modal-title"
+              className="text-xl font-bold text-slate-900"
+            >
               {mode === "create" ? "Tạo chuyến đi mới" : "Chỉnh sửa chuyến đi"}
             </h2>
             <button
               type="button"
               onClick={onClose}
+              disabled={isSubmitting}
               aria-label="Đóng"
-              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               ✕
             </button>
@@ -348,13 +388,24 @@ export function TripFormModal({
                   <input
                     id="budgetAmount"
                     type="text"
-                    inputMode="numeric"
+                    inputMode={
+                      watchedCurrency.toUpperCase() === "VND"
+                        ? "numeric"
+                        : "decimal"
+                    }
                     autoComplete="off"
-                    placeholder="10.000.000"
-                    value={formatDigitsWithDots(watchedBudget)}
+                    placeholder={
+                      watchedCurrency.toUpperCase() === "VND"
+                        ? "10.000.000"
+                        : "150.50"
+                    }
+                    value={formatBudgetDisplay(watchedBudget, watchedCurrency)}
                     onChange={(e) => {
-                      const digits = e.target.value.replace(/\D/g, "");
-                      setValue("budgetAmount", digits, {
+                      const nextValue = sanitizeBudgetInput(
+                        e.target.value,
+                        watchedCurrency,
+                      );
+                      setValue("budgetAmount", nextValue, {
                         shouldValidate: true,
                         shouldDirty: true,
                       });

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import type { ShrinkDatesConflictPayload } from "../types/trip.types";
 import { formatShortDate } from "./trip-card";
 
@@ -16,6 +17,16 @@ export function ShrinkDatesWarningModal({
   onCancel,
   onConfirm,
 }: ShrinkDatesWarningModalProps) {
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !isSubmitting) {
+        onCancel();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isSubmitting, onCancel]);
+
   return (
     <div
       role="alertdialog"

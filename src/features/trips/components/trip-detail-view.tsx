@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ApiClientError } from "@/shared/lib/api-client";
 import { useDeleteTrip, useTrip, useUpdateTrip } from "../hooks/use-trips";
 import { formatBudget, formatShortDate } from "./trip-card";
@@ -21,6 +21,17 @@ export function TripDetailView({ tripId }: TripDetailViewProps) {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isDeleteOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !deleteTrip.isPending) {
+        setIsDeleteOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [deleteTrip.isPending, isDeleteOpen]);
 
   if (isLoading) {
     return (

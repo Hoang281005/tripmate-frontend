@@ -14,9 +14,12 @@ const ROLE_TABS = [
   { key: "JOINED", label: "Đang tham gia" },
 ] as const;
 
+const PAGE_SIZE = 50;
+
 export function TripsListView() {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [page, setPage] = useState(1);
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("ALL");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const tabRefs = useRef<Partial<Record<RoleFilter, HTMLButtonElement | null>>>(
@@ -29,7 +32,10 @@ export function TripsListView() {
   });
 
   useEffect(() => {
-    const timer = setTimeout(() => setDebouncedSearch(search.trim()), 300);
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+      setPage(1);
+    }, 300);
     return () => clearTimeout(timer);
   }, [search]);
 
@@ -50,13 +56,15 @@ export function TripsListView() {
   }, [roleFilter]);
 
   const { data, isLoading, isError, error } = useTrips({
-    page: 1,
-    limit: 50,
+    page,
+    limit: PAGE_SIZE,
     search: debouncedSearch,
   });
   const createTrip = useCreateTrip();
 
   const allTrips = data?.data ?? [];
+  const totalTrips = data?.meta?.total ?? allTrips.length;
+  const totalPages = Math.max(1, Math.ceil(totalTrips / PAGE_SIZE));
   const trips = allTrips.filter((trip) => {
     if (roleFilter === "OWNER") return trip.myRole === "OWNER";
     if (roleFilter === "JOINED") return trip.myRole !== "OWNER";
@@ -190,10 +198,40 @@ export function TripsListView() {
           ) : null}
         </div>
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {trips.map((trip) => (
-            <TripCard key={trip.id} trip={trip} />
-          ))}
+        <div className="space-y-6">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {trips.map((trip) => (
+              <TripCard key={trip.id} trip={trip} />
+            ))}
+          </div>
+
+          {totalPages > 1 ? (
+            <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 sm:flex-row">
+              <span>
+                Đang hiển thị trang{" "}
+                <strong className="text-slate-900">{page}</strong> /{" "}
+                {totalPages} (tổng {totalTrips} chuyến đi)
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="rounded-lg border border-slate-200 px-3 py-1.5 font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Trang trước
+                </button>
+                <button
+                  type="button"
+                  disabled={page >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="rounded-lg border border-slate-200 px-3 py-1.5 font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Trang sau
+                </button>
+              </div>
+            </div>
+          ) : null}
         </div>
       )}
 
