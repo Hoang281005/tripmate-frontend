@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ApiClientError } from "@/shared/lib/api-client";
 import { useCreateTrip, useTrips } from "../hooks/use-trips";
 import { TripCard } from "./trip-card";
@@ -8,11 +8,18 @@ import { TripFormModal } from "./trip-form-modal";
 
 export function TripsListView() {
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
   const { data, isLoading, isError, error } = useTrips({
     page: 1,
     limit: 50,
-    search,
+    search: debouncedSearch,
   });
   const createTrip = useCreateTrip();
 

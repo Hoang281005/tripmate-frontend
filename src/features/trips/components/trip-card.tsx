@@ -34,8 +34,9 @@ interface TripCardProps {
 }
 
 export function TripCard({ trip }: TripCardProps) {
-  const [imgFailed, setImgFailed] = useState(false);
-  const showImage = Boolean(trip.coverImageUrl) && !imgFailed;
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const showImage =
+    Boolean(trip.coverImageUrl) && failedUrl !== trip.coverImageUrl;
 
   return (
     <Link
@@ -48,7 +49,7 @@ export function TripCard({ trip }: TripCardProps) {
           <img
             src={trip.coverImageUrl ?? undefined}
             alt={trip.title}
-            onError={() => setImgFailed(true)}
+            onError={() => setFailedUrl(trip.coverImageUrl)}
             className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
           />
         ) : (

@@ -63,8 +63,9 @@ export function useDeleteTrip() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (tripId: string) => deleteTripApi(tripId),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: TRIPS_QUERY_KEYS.all });
+    onSuccess: (_data, tripId) => {
+      queryClient.removeQueries({ queryKey: TRIPS_QUERY_KEYS.detail(tripId) });
+      void queryClient.invalidateQueries({ queryKey: ["trips", "list"] });
     },
   });
 }

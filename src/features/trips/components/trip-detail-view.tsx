@@ -20,7 +20,7 @@ export function TripDetailView({ tripId }: TripDetailViewProps) {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const [imgFailed, setImgFailed] = useState(false);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
   if (isLoading) {
     return (
@@ -53,7 +53,8 @@ export function TripDetailView({ tripId }: TripDetailViewProps) {
   }
 
   const isOwner = trip.myRole === "OWNER";
-  const showImage = Boolean(trip.coverImageUrl) && !imgFailed;
+  const showImage =
+    Boolean(trip.coverImageUrl) && failedUrl !== trip.coverImageUrl;
 
   const handleConfirmDelete = async () => {
     setDeleteError(null);
@@ -86,7 +87,7 @@ export function TripDetailView({ tripId }: TripDetailViewProps) {
             <img
               src={trip.coverImageUrl ?? undefined}
               alt={trip.title}
-              onError={() => setImgFailed(true)}
+              onError={() => setFailedUrl(trip.coverImageUrl)}
               className="h-full w-full object-cover"
             />
           ) : null}
