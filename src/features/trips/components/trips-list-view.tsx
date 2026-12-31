@@ -80,27 +80,31 @@ export function TripsListView() {
           />
         </div>
 
-        <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100/80 p-1 text-xs font-medium">
+        <div className="inline-flex items-center gap-1 rounded-2xl border border-slate-200 bg-slate-100/90 p-1.5 text-sm font-medium">
           {(
             [
               { key: "ALL", label: "Tất cả" },
               { key: "OWNER", label: "Của tôi (Owner)" },
               { key: "JOINED", label: "Đang tham gia" },
             ] as const
-          ).map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => setRoleFilter(tab.key)}
-              className={
-                roleFilter === tab.key
-                  ? "rounded-lg bg-white px-3.5 py-1.5 font-semibold text-slate-900 shadow-xs"
-                  : "rounded-lg px-3.5 py-1.5 text-slate-600 transition hover:text-slate-900"
-              }
-            >
-              {tab.label}
-            </button>
-          ))}
+          ).map((tab) => {
+            const isActive = roleFilter === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => setRoleFilter(tab.key)}
+                className={
+                  isActive
+                    ? "cursor-pointer rounded-xl bg-white px-5 py-2 font-semibold text-teal-700 shadow-sm ring-1 ring-slate-200/80 transition-all duration-200 ease-out active:scale-95"
+                    : "cursor-pointer rounded-xl px-5 py-2 text-slate-600 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-white/60 hover:text-slate-900 active:scale-95"
+                }
+              >
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
