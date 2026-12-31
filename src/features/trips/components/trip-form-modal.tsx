@@ -22,6 +22,39 @@ interface TripFormModalProps {
   onUpdate?: (payload: UpdateTripPayload) => Promise<unknown>;
 }
 
+const VND_PRESETS = [
+  { label: "2tr", value: "2000000" },
+  { label: "5tr", value: "5000000" },
+  { label: "10tr", value: "10000000" },
+  { label: "20tr", value: "20000000" },
+  { label: "50tr", value: "50000000" },
+];
+
+function formatDigitsWithDots(raw: string): string {
+  const digits = raw.replace(/\D/g, "");
+  if (!digits) return "";
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+function formatVietnameseAmountHint(raw: string, currency: string): string {
+  if (!raw) return "";
+  const num = Number(raw);
+  if (!Number.isFinite(num) || num <= 0) return "";
+  if (currency.toUpperCase() !== "VND") {
+    return `${num.toLocaleString("vi-VN")} ${currency.toUpperCase()}`;
+  }
+  if (num >= 1_000_000_000) {
+    return `≈ ${(num / 1_000_000_000).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} tỷ VND`;
+  }
+  if (num >= 1_000_000) {
+    return `≈ ${(num / 1_000_000).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} triệu VND`;
+  }
+  if (num >= 1_000) {
+    return `≈ ${(num / 1_000).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} nghìn VND`;
+  }
+  return `${num.toLocaleString("vi-VN")} VND`;
+}
+
 function isShrinkDatesConflict(
   err: unknown,
 ): ShrinkDatesConflictPayload | null {
@@ -61,6 +94,7 @@ export function TripFormModal({
   const {
     register,
     control,
+    setValue,
     handleSubmit,
     formState: { errors },
   } = useForm<TripFormInput>({
@@ -73,13 +107,16 @@ export function TripFormModal({
       startDate: initialTrip?.startDate ?? "",
       endDate: initialTrip?.endDate ?? "",
       budgetAmount: initialTrip?.budgetAmount
-        ? String(Number(initialTrip.budgetAmount))
+        ? String(Math.round(Number(initialTrip.budgetAmount)))
         : "",
       currency: initialTrip?.currency ?? "VND",
     },
   });
 
   const watchedCover = useWatch({ control, name: "coverImageUrl" }) ?? "";
+  const watchedBudget = useWatch({ control, name: "budgetAmount" }) ?? "";
+  const watchedCurrency = useWatch({ control, name: "currency" }) ?? "VND";
+  const budgetHint = formatVietnameseAmountHint(watchedBudget, watchedCurrency);
   const canPreviewCover =
     (watchedCover.startsWith("http://") ||
       watchedCover.startsWith("https://")) &&
@@ -307,15 +344,67 @@ export function TripFormModal({
                 >
                   Ngân sách (tùy chọn)
                 </label>
-                <input
-                  id="budgetAmount"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  placeholder="5000000"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-500/15"
-                  {...register("budgetAmount")}
-                />
+                <div className="relative">
+                  <input
+                    id="budgetAmount"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    placeholder="10.000.000"
+                    value={formatDigitsWithDots(watchedBudget)}
+                    onChange={(e) => {
+                      const digits = e.target.value.replace(/\D/g, "");
+                      setValue("budgetAmount", digits, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      });
+                    }}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 pr-14 text-sm font-medium tabular-nums text-slate-900 outline-none focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-500/15"
+                  />
+                  {watchedBudget ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setValue("budgetAmount", "", {
+                          shouldValidate: true,
+                          shouldDirty: true,
+                        })
+                      }
+                      aria-label="Xóa ngân sách"
+                      className="absolute inset-y-0 right-2.5 flex items-center text-xs text-slate-400 hover:text-slate-700"
+                    >
+                      Xóa
+                    </button>
+                  ) : null}
+                </div>
+                {budgetHint ? (
+                  <p className="mt-1 text-xs font-medium text-teal-700">
+                    {budgetHint}
+                  </p>
+                ) : null}
+                {watchedCurrency.toUpperCase() === "VND" ? (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {VND_PRESETS.map((preset) => (
+                      <button
+                        key={preset.value}
+                        type="button"
+                        onClick={() =>
+                          setValue("budgetAmount", preset.value, {
+                            shouldValidate: true,
+                            shouldDirty: true,
+                          })
+                        }
+                        className={
+                          watchedBudget === preset.value
+                            ? "rounded-lg border border-teal-500 bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-700"
+                            : "rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:border-teal-300 hover:text-teal-700"
+                        }
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
                 {errors.budgetAmount ? (
                   <p className="mt-1 text-xs text-red-600">
                     {errors.budgetAmount.message}
