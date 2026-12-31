@@ -1,6 +1,11 @@
 export interface ApiResponse<T> {
   data: T;
-  meta?: Record<string, unknown>;
+  meta?: {
+    page?: number;
+    limit?: number;
+    total?: number;
+    [key: string]: unknown;
+  };
 }
 
 export interface ApiError {
@@ -9,4 +14,5 @@ export interface ApiError {
   error: string;
   timestamp: string;
   path: string;
+  [key: string]: unknown;
 }

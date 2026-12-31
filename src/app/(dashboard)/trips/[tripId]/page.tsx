@@ -1,26 +1,23 @@
 import { Suspense } from "react";
+import { TripDetailView } from "@/features/trips/components/trip-detail-view";
 
-interface TripOverviewPageProps {
+interface TripDetailPageProps {
   params: Promise<{ tripId: string }>;
 }
 
-async function TripOverviewContent({ params }: TripOverviewPageProps) {
+async function TripDetailContent({ params }: TripDetailPageProps) {
   const { tripId } = await params;
-
-  return (
-    <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-      Summary, dates, destination, and budget for trip {tripId}.
-    </p>
-  );
+  return <TripDetailView tripId={tripId} />;
 }
 
-export default function TripOverviewPage({ params }: TripOverviewPageProps) {
+export default function TripDetailPage({ params }: TripDetailPageProps) {
   return (
-    <section>
-      <h1 className="text-2xl font-semibold tracking-tight">Trip Overview</h1>
-      <Suspense fallback={<p className="mt-2 text-sm text-zinc-500">Loading trip…</p>}>
-        <TripOverviewContent params={params} />
-      </Suspense>
-    </section>
+    <Suspense
+      fallback={
+        <div className="h-64 animate-pulse rounded-2xl bg-slate-100" />
+      }
+    >
+      <TripDetailContent params={params} />
+    </Suspense>
   );
 }
