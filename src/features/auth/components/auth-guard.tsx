@@ -131,7 +131,7 @@ export function AuthGuard({ children }: AuthGuardProps) {
                     : "rounded-xl px-3.5 py-1.5 font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
                 }
               >
-                Trips
+                Chuyến đi
               </Link>
               <Link
                 href="/settings"
@@ -141,7 +141,7 @@ export function AuthGuard({ children }: AuthGuardProps) {
                     : "rounded-xl px-3.5 py-1.5 font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
                 }
               >
-                Settings
+                Cài đặt
               </Link>
             </nav>
           </div>
@@ -177,7 +177,7 @@ export function AuthGuard({ children }: AuthGuardProps) {
                 <polyline points="16 17 21 12 16 7" />
                 <line x1="21" y1="12" x2="9" y2="12" />
               </svg>
-              <span>Sign out</span>
+              <span>Đăng xuất</span>
             </button>
           </div>
         </div>

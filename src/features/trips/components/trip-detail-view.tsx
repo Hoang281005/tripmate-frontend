@@ -74,9 +74,21 @@ export function TripDetailView({ tripId }: TripDetailViewProps) {
     <div className="space-y-6">
       <Link
         href="/trips"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 transition hover:text-teal-700"
+        className="group inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-2xs transition duration-200 hover:border-teal-300 hover:bg-teal-50/70 hover:text-teal-700 hover:shadow-sm active:scale-[0.97]"
       >
-        ← Danh sách chuyến đi
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M19 12H5" />
+          <path d="m12 19-7-7 7-7" />
+        </svg>
+        <span>Danh sách chuyến đi</span>
       </Link>
 
       {/* Hero Cover Card */}
