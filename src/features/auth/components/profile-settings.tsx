@@ -2,8 +2,8 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { ApiClientError } from "@/shared/lib/api-client";
 import { useAuthStore } from "@/shared/stores/auth-store";
 import {
@@ -19,6 +19,13 @@ import {
   type UpdateProfileInput,
 } from "../schemas/auth.schemas";
 
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "TM";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
 export function ProfileSettings() {
   const router = useRouter();
   const storeUser = useAuthStore((s) => s.user);
@@ -27,6 +34,7 @@ export function ProfileSettings() {
   const updateProfile = useUpdateProfile();
   const changePassword = useChangePassword();
   const logout = useLogout();
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
 
   const profileForm = useForm<UpdateProfileInput>({
     resolver: zodResolver(updateProfileSchema),
@@ -44,6 +52,16 @@ export function ProfileSettings() {
       });
     }
   }, [user, profileForm]);
+
+  const watchedAvatar = useWatch({
+    control: profileForm.control,
+    name: "avatarUrl",
+  });
+  const avatarCandidate = (watchedAvatar ?? user?.avatarUrl ?? "").trim();
+  const showAvatar =
+    (avatarCandidate.startsWith("http://") ||
+      avatarCandidate.startsWith("https://")) &&
+    failedAvatarUrl !== avatarCandidate;
 
   const passwordForm = useForm<ChangePasswordInput>({
     resolver: zodResolver(changePasswordSchema),
@@ -76,52 +94,70 @@ export function ProfileSettings() {
   });
 
   return (
-    <div className="mx-auto max-w-2xl space-y-8">
-      <section className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-        <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
-          Profile information
-        </h2>
-        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-          {user?.email}{" "}
-          <span
-            className={
-              user?.isEmailVerified
-                ? "ml-2 rounded-full bg-teal-100 px-2 py-0.5 text-xs font-medium text-teal-700 dark:bg-teal-950 dark:text-teal-300"
-                : "ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-950 dark:text-amber-300"
-            }
-          >
-            {user?.isEmailVerified ? "Verified" : "Unverified"}
-          </span>
-        </p>
+    <div className="grid max-w-4xl gap-6 lg:grid-cols-2">
+      {/* Profile Info Card */}
+      <section className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_4px_20px_-8px_rgba(15,23,42,0.08)] sm:p-7">
+        <div className="flex items-center gap-4">
+          {showAvatar ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={avatarCandidate}
+              alt={user?.fullName ?? "Avatar"}
+              onError={() => setFailedAvatarUrl(avatarCandidate)}
+              className="h-14 w-14 rounded-full border border-slate-200 object-cover"
+            />
+          ) : (
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#0f9f8f] to-[#087f8c] text-lg font-bold text-white shadow-xs">
+              {getInitials(user?.fullName ?? "TripMate")}
+            </span>
+          )}
+          <div className="min-w-0">
+            <h2 className="text-lg font-bold text-slate-900">
+              Thông tin hồ sơ
+            </h2>
+            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+              <span className="truncate">{user?.email}</span>
+              <span
+                className={
+                  user?.isEmailVerified
+                    ? "rounded-full bg-teal-50 px-2 py-0.5 font-semibold text-teal-700"
+                    : "rounded-full bg-amber-50 px-2 py-0.5 font-semibold text-amber-700"
+                }
+              >
+                {user?.isEmailVerified ? "Đã xác minh" : "Chưa xác minh"}
+              </span>
+            </div>
+          </div>
+        </div>
 
-        <form onSubmit={onSaveProfile} className="mt-5 space-y-4" noValidate>
+        <form onSubmit={onSaveProfile} className="mt-6 space-y-4" noValidate>
           {updateProfile.isSuccess ? (
-            <div className="rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-sm text-teal-800 dark:border-teal-900/50 dark:bg-teal-950/40 dark:text-teal-200">
-              Profile updated.
+            <div className="rounded-xl border border-teal-200 bg-teal-50 px-3.5 py-2.5 text-sm text-teal-800">
+              Đã lưu thông tin hồ sơ.
             </div>
           ) : null}
           {updateProfile.isError ? (
             <div
               role="alert"
-              className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
+              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700"
             >
               {updateProfile.error instanceof ApiClientError
                 ? updateProfile.error.message
-                : "Failed to update profile."}
+                : "Không thể cập nhật hồ sơ."}
             </div>
           ) : null}
 
           <div>
             <label
               htmlFor="fullName"
-              className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+              className="mb-1.5 block text-sm font-medium text-slate-700"
             >
-              Full name
+              Họ và tên
             </label>
             <input
               id="fullName"
               type="text"
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-500/15"
               {...profileForm.register("fullName")}
             />
             {profileForm.formState.errors.fullName ? (
@@ -134,15 +170,15 @@ export function ProfileSettings() {
           <div>
             <label
               htmlFor="avatarUrl"
-              className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+              className="mb-1.5 block text-sm font-medium text-slate-700"
             >
-              Avatar URL (optional)
+              URL ảnh đại diện (tùy chọn)
             </label>
             <input
               id="avatarUrl"
               type="url"
               placeholder="https://..."
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-500/15"
               {...profileForm.register("avatarUrl")}
             />
             {profileForm.formState.errors.avatarUrl ? (
@@ -155,45 +191,63 @@ export function ProfileSettings() {
           <button
             type="submit"
             disabled={updateProfile.isPending}
-            className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:opacity-60"
+            className="w-full rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700 disabled:opacity-60 sm:w-auto sm:px-6"
           >
-            {updateProfile.isPending ? "Saving..." : "Save changes"}
+            {updateProfile.isPending ? "Đang lưu..." : "Lưu thay đổi"}
           </button>
         </form>
       </section>
 
-      <section className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-        <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
-          Change password
-        </h2>
-        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-          Changing your password signs out all active sessions.
-        </p>
+      {/* Change Password Card */}
+      <section className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_4px_20px_-8px_rgba(15,23,42,0.08)] sm:p-7">
+        <div className="flex items-center gap-3.5">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              className="h-5 w-5"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <rect x="5" y="11" width="14" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
+          </span>
+          <div>
+            <h2 className="text-lg font-bold text-slate-900">Đổi mật khẩu</h2>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Sau khi đổi, tất cả phiên đăng nhập sẽ được đăng xuất.
+            </p>
+          </div>
+        </div>
 
-        <form onSubmit={onChangePassword} className="mt-5 space-y-4" noValidate>
+        <form onSubmit={onChangePassword} className="mt-6 space-y-4" noValidate>
           {changePassword.isError ? (
             <div
               role="alert"
-              className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
+              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700"
             >
               {changePassword.error instanceof ApiClientError
                 ? changePassword.error.message
-                : "Failed to change password."}
+                : "Không thể đổi mật khẩu."}
             </div>
           ) : null}
 
           <div>
             <label
               htmlFor="currentPassword"
-              className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+              className="mb-1.5 block text-sm font-medium text-slate-700"
             >
-              Current password
+              Mật khẩu hiện tại
             </label>
             <input
               id="currentPassword"
               type="password"
               autoComplete="current-password"
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+              placeholder="••••••••"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-500/15"
               {...passwordForm.register("currentPassword")}
             />
             {passwordForm.formState.errors.currentPassword ? (
@@ -206,15 +260,16 @@ export function ProfileSettings() {
           <div>
             <label
               htmlFor="newPassword"
-              className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+              className="mb-1.5 block text-sm font-medium text-slate-700"
             >
-              New password
+              Mật khẩu mới
             </label>
             <input
               id="newPassword"
               type="password"
               autoComplete="new-password"
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+              placeholder="Tối thiểu 8 ký tự"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-500/15"
               {...passwordForm.register("newPassword")}
             />
             {passwordForm.formState.errors.newPassword ? (
@@ -227,9 +282,9 @@ export function ProfileSettings() {
           <button
             type="submit"
             disabled={changePassword.isPending}
-            className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+            className="w-full rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:opacity-60 sm:w-auto sm:px-6"
           >
-            {changePassword.isPending ? "Updating..." : "Update password"}
+            {changePassword.isPending ? "Đang cập nhật..." : "Cập nhật mật khẩu"}
           </button>
         </form>
       </section>
