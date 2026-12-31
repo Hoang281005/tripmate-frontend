@@ -131,12 +131,12 @@ export function TripDetailView({ tripId }: TripDetailViewProps) {
                 <button
                   type="button"
                   onClick={() => setIsEditOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-slate-900 shadow-sm transition hover:bg-slate-50"
+                  className="group inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-slate-900 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-teal-50 hover:text-teal-700 hover:shadow-md active:translate-y-0 active:scale-[0.96]"
                 >
                   <svg
                     viewBox="0 0 24 24"
                     fill="none"
-                    className="h-4 w-4 text-slate-600"
+                    className="h-4 w-4 text-slate-600 transition duration-200 group-hover:-rotate-12 group-hover:scale-110 group-hover:text-teal-600"
                     stroke="currentColor"
                     strokeWidth="2"
                   >
@@ -148,12 +148,12 @@ export function TripDetailView({ tripId }: TripDetailViewProps) {
                 <button
                   type="button"
                   onClick={() => setIsDeleteOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-rose-700"
+                  className="group inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-rose-700 hover:shadow-md active:translate-y-0 active:scale-[0.96]"
                 >
                   <svg
                     viewBox="0 0 24 24"
                     fill="none"
-                    className="h-4 w-4"
+                    className="h-4 w-4 transition duration-200 group-hover:scale-110"
                     stroke="currentColor"
                     strokeWidth="2"
                   >
