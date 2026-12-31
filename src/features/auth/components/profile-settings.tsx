@@ -96,8 +96,8 @@ export function ProfileSettings() {
   return (
     <div className="grid max-w-4xl gap-6 lg:grid-cols-2">
       {/* Profile Info Card */}
-      <section className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_4px_20px_-8px_rgba(15,23,42,0.08)] sm:p-7">
-        <div className="flex items-center gap-4">
+      <section className="flex flex-col rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_4px_20px_-8px_rgba(15,23,42,0.08)] sm:p-7">
+        <div className="flex min-h-14 items-center gap-4">
           {showAvatar ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -199,13 +199,13 @@ export function ProfileSettings() {
       </section>
 
       {/* Change Password Card */}
-      <section className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_4px_20px_-8px_rgba(15,23,42,0.08)] sm:p-7">
-        <div className="flex items-center gap-3.5">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+      <section className="flex flex-col rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_4px_20px_-8px_rgba(15,23,42,0.08)] sm:p-7">
+        <div className="flex min-h-14 items-center gap-4">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
             <svg
               viewBox="0 0 24 24"
               fill="none"
-              className="h-5 w-5"
+              className="h-6 w-6"
               stroke="currentColor"
               strokeWidth="1.9"
               strokeLinecap="round"
@@ -282,7 +282,7 @@ export function ProfileSettings() {
           <button
             type="submit"
             disabled={changePassword.isPending}
-            className="w-full rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:opacity-60 sm:w-auto sm:px-6"
+            className="w-full rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700 disabled:opacity-60 sm:w-auto sm:px-6"
           >
             {changePassword.isPending ? "Đang cập nhật..." : "Cập nhật mật khẩu"}
           </button>
