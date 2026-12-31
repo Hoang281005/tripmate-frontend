@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ApiClientError } from "@/shared/lib/api-client";
 import { useCreateTrip, useTrips } from "../hooks/use-trips";
 import { TripCard } from "./trip-card";
@@ -8,16 +8,46 @@ import { TripFormModal } from "./trip-form-modal";
 
 type RoleFilter = "ALL" | "OWNER" | "JOINED";
 
+const ROLE_TABS = [
+  { key: "ALL", label: "Tất cả" },
+  { key: "OWNER", label: "Của tôi (Owner)" },
+  { key: "JOINED", label: "Đang tham gia" },
+] as const;
+
 export function TripsListView() {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("ALL");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const tabRefs = useRef<Partial<Record<RoleFilter, HTMLButtonElement | null>>>(
+    {},
+  );
+  const [pillStyle, setPillStyle] = useState({
+    left: 0,
+    width: 0,
+    ready: false,
+  });
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(search.trim()), 300);
     return () => clearTimeout(timer);
   }, [search]);
+
+  useEffect(() => {
+    const updatePill = () => {
+      const activeEl = tabRefs.current[roleFilter];
+      if (!activeEl) return;
+      setPillStyle({
+        left: activeEl.offsetLeft,
+        width: activeEl.offsetWidth,
+        ready: true,
+      });
+    };
+
+    updatePill();
+    window.addEventListener("resize", updatePill);
+    return () => window.removeEventListener("resize", updatePill);
+  }, [roleFilter]);
 
   const { data, isLoading, isError, error } = useTrips({
     page: 1,
@@ -80,26 +110,37 @@ export function TripsListView() {
           />
         </div>
 
-        <div className="inline-flex items-center gap-1 rounded-2xl border border-slate-200 bg-slate-100/90 p-1.5 text-sm font-medium">
-          {(
-            [
-              { key: "ALL", label: "Tất cả" },
-              { key: "OWNER", label: "Của tôi (Owner)" },
-              { key: "JOINED", label: "Đang tham gia" },
-            ] as const
-          ).map((tab) => {
+        <div
+          role="group"
+          aria-label="Lọc chuyến đi theo vai trò"
+          className="relative inline-flex items-center gap-1 rounded-2xl border border-slate-200 bg-slate-100/90 p-1.5 text-sm font-semibold"
+        >
+          <span
+            aria-hidden="true"
+            style={{
+              transform: `translateX(${pillStyle.left}px)`,
+              width: `${pillStyle.width}px`,
+            }}
+            className={`pointer-events-none absolute top-1.5 bottom-1.5 left-0 rounded-xl bg-white shadow-sm ring-1 ring-slate-200/80 transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[transform,width] ${
+              pillStyle.ready ? "opacity-100" : "opacity-0"
+            }`}
+          />
+          {ROLE_TABS.map((tab) => {
             const isActive = roleFilter === tab.key;
             return (
               <button
                 key={tab.key}
+                ref={(el) => {
+                  tabRefs.current[tab.key] = el;
+                }}
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => setRoleFilter(tab.key)}
-                className={
+                className={`relative z-10 cursor-pointer rounded-xl px-5 py-2 transition-[color,transform] duration-200 ease-out active:scale-95 ${
                   isActive
-                    ? "cursor-pointer rounded-xl bg-white px-5 py-2 font-semibold text-teal-700 shadow-sm ring-1 ring-slate-200/80 transition-all duration-200 ease-out active:scale-95"
-                    : "cursor-pointer rounded-xl px-5 py-2 text-slate-600 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-white/60 hover:text-slate-900 active:scale-95"
-                }
+                    ? "text-teal-700"
+                    : "text-slate-500 hover:text-slate-900"
+                }`}
               >
                 {tab.label}
               </button>
