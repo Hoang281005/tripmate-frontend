@@ -22,6 +22,7 @@ export class ApiClientError extends Error {
   readonly timestamp: string;
   readonly path: string;
   readonly details: string | string[];
+  readonly payload: ApiError;
 
   constructor(payload: ApiError) {
     const message = Array.isArray(payload.message)
@@ -34,6 +35,7 @@ export class ApiClientError extends Error {
     this.timestamp = payload.timestamp;
     this.path = payload.path;
     this.details = payload.message;
+    this.payload = payload;
   }
 }
 
