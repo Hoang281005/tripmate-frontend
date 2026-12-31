@@ -6,9 +6,12 @@ import { useCreateTrip, useTrips } from "../hooks/use-trips";
 import { TripCard } from "./trip-card";
 import { TripFormModal } from "./trip-form-modal";
 
+type RoleFilter = "ALL" | "OWNER" | "JOINED";
+
 export function TripsListView() {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [roleFilter, setRoleFilter] = useState<RoleFilter>("ALL");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
 
   useEffect(() => {
@@ -23,16 +26,21 @@ export function TripsListView() {
   });
   const createTrip = useCreateTrip();
 
-  const trips = data?.data ?? [];
+  const allTrips = data?.data ?? [];
+  const trips = allTrips.filter((trip) => {
+    if (roleFilter === "OWNER") return trip.myRole === "OWNER";
+    if (roleFilter === "JOINED") return trip.myRole !== "OWNER";
+    return true;
+  });
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
             Chuyến đi của bạn
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1.5 text-sm text-slate-500">
             Quản lý lịch trình, thành viên, địa điểm và chi phí cho từng chuyến
             đi.
           </p>
@@ -40,41 +48,68 @@ export function TripsListView() {
         <button
           type="button"
           onClick={() => setIsCreateOpen(true)}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0d9488] to-[#0369a1] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-95"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700"
         >
           <span>+</span>
           <span>Tạo chuyến đi</span>
         </button>
       </div>
 
-      <div className="relative max-w-sm">
-        <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            className="h-4 w-4"
-            stroke="currentColor"
-            strokeWidth="2"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
-          </svg>
-        </span>
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Tìm theo tên hoặc điểm đến..."
-          className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-10 pr-3.5 text-sm text-slate-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/15"
-        />
+      {/* Search + Role Filter */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative w-full sm:max-w-sm">
+          <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              className="h-4 w-4"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+          </span>
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            aria-label="Tìm chuyến đi theo tên hoặc điểm đến"
+            placeholder="Tìm theo tên hoặc điểm đến..."
+            className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/15"
+          />
+        </div>
+
+        <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100/80 p-1 text-xs font-medium">
+          {(
+            [
+              { key: "ALL", label: "Tất cả" },
+              { key: "OWNER", label: "Của tôi (Owner)" },
+              { key: "JOINED", label: "Đang tham gia" },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setRoleFilter(tab.key)}
+              className={
+                roleFilter === tab.key
+                  ? "rounded-lg bg-white px-3.5 py-1.5 font-semibold text-slate-900 shadow-xs"
+                  : "rounded-lg px-3.5 py-1.5 text-slate-600 transition hover:text-slate-900"
+              }
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {isLoading ? (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="h-72 animate-pulse rounded-2xl border border-slate-200 bg-slate-100"
+              className="h-80 animate-pulse rounded-2xl border border-slate-200 bg-slate-100"
             />
           ))}
         </div>
@@ -88,27 +123,29 @@ export function TripsListView() {
             : "Không thể tải danh sách chuyến đi."}
         </div>
       ) : trips.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-6 py-16 text-center">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
           <h2 className="text-base font-semibold text-slate-800">
-            {search ? "Không tìm thấy chuyến đi phù hợp" : "Chưa có chuyến đi nào"}
+            {search.trim() || roleFilter !== "ALL"
+              ? "Không tìm thấy chuyến đi phù hợp"
+              : "Chưa có chuyến đi nào"}
           </h2>
           <p className="mt-1 max-w-sm text-sm text-slate-500">
-            {search
-              ? "Thử tìm bằng từ khóa khác."
+            {search.trim() || roleFilter !== "ALL"
+              ? "Thử đổi từ khóa hoặc bộ lọc vai trò."
               : "Tạo chuyến đi đầu tiên để bắt đầu lập lịch trình cùng nhóm bạn."}
           </p>
-          {!search ? (
+          {!search.trim() && roleFilter === "ALL" ? (
             <button
               type="button"
               onClick={() => setIsCreateOpen(true)}
-              className="mt-5 rounded-xl bg-gradient-to-r from-[#0d9488] to-[#0369a1] px-4 py-2 text-sm font-semibold text-white transition hover:opacity-95"
+              className="mt-5 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-700"
             >
               + Tạo chuyến đi đầu tiên
             </button>
           ) : null}
         </div>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {trips.map((trip) => (
             <TripCard key={trip.id} trip={trip} />
           ))}
